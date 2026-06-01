@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卫生区分配系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .result-card h3 {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .result-card .area-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .result-card .person-name {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .admin-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .admin-link a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            opacity: 0.7;
+        }
+
+        .area-list {
+            list-style: none;
+        }
+
+        .area-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .area-list li:last-child {
+            border-bottom: none;
+        }
+
+        .area-number {
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .area-content {
+            flex: 1;
+            margin-left: 12px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .admin-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .admin-header h2 {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .back-btn {
+            background: #f5f5f5;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .assignment-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .assignment-table th,
+        .assignment-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .assignment-table th {
+            font-weight: 600;
+            color: #666;
+            font-size: 13px;
+            background: #fafafa;
+        }
+
+        .assignment-table td {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .reset-btn:hover {
+            background: #ff5252;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 8px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .password-input {
+            margin-bottom: 15px;
+        }
+
+        .login-form {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .error-msg {
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .assignment-table th,
+            .assignment-table td {
+                padding: 10px 8px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 主页面 -->
+        <div id="mainPage">
+            <div class="header">
+                <h1>卫生区分配系统</h1>
+                <p>请填写您的姓名进行卫生区分配</p>
+            </div>
+
+            <!-- 区域列表 -->
+            <div class="card">
+                <div class="card-title">卫生区域列表</div>
+                <ul class="area-list">
+                    <li>
+                        <span class="area-number">1</span>
+                        <span class="area-content">预处理间，初沉池设备间，一期粗格栅</span>
+                    </li>
+                    <li>
+                        <span class="area-number">2</span>
+                        <span class="area-content">高效池设备间，二期粗格栅，一期加药间西侧</span>
+                    </li>
+                    <li>
+                        <span class="area-number">3</span>
+                        <span class="area-content">一期风机房，一期螺杆空压机房</span>
+                    </li>
+                    <li>
+                        <span class="area-number">4</span>
+                        <span class="area-content">一期加药间，二期风机房及设备间</span>
+                    </li>
+                    <li>
+                        <span class="area-number">5</span>
+                        <span class="area-content">脱水机房</span>
+                    </li>
+                    <li>
+                        <span class="area-number">6</span>
+                        <span class="area-content">V滤设备间</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 进度显示 -->
+            <div class="card">
+                <div class="card-title">分配进度</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <div class="progress-text" id="progressText">0/6 人已分配</div>
+            </div>
+
+            <!-- 输入表单 -->
+            <div class="card" id="inputForm">
+                <div class="card-title">填写信息</div>
+                <div class="form-group">
+                    <label>您的姓名</label>
+                    <input type="text" id="personName" placeholder="请输入姓名（如：杨生康）" maxlength="10">
+                </div>
+                <button class="btn btn-primary" onclick="submitName()">提交并查看分配结果</button>
+            </div>
+
+            <!-- 结果展示 -->
+            <div class="card result-card hidden" id="resultCard">
+                <h3>您的卫生区分配结果</h3>
+                <div class="area-name" id="assignedArea"></div>
+                <div class="person-name" id="assignedPerson"></div>
+            </div>
+
+            <div class="admin-link">
+                <a href="#" onclick="showAdminLogin()">管理员入口</a>
+            </div>
+        </div>
+
+        <!-- 管理员登录 -->
+        <div id="adminLogin" class="hidden">
+            <div class="header">
+                <h1>管理员登录</h1>
+                <p>请输入管理员密码查看全部分配结果</p>
+            </div>
+            <div class="card">
+                <div class="login-form">
+                    <div class="form-group password-input">
+                        <label>管理员密码</label>
+                        <input type="password" id="adminPassword" placeholder="请输入密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="adminLogin()">登录</button>
+                    <button class="btn btn-secondary" onclick="backToMain()">返回</button>
+                    <div class="error-msg hidden" id="loginError">密码错误</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员面板 -->
+        <div id="adminPanel" class="hidden">
+            <div class="header">
+                <h1>卫生区分配管理</h1>
+                <p>查看所有人员分配情况</p>
+            </div>
+            <div class="admin-panel">
+                <div class="admin-header">
+                    <h2>分配结果</h2>
+                    <button class="back-btn" onclick="backToMain()">返回首页</button>
+                </div>
+                <table class="assignment-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>姓名</th>
+                            <th>分配区域</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assignmentTableBody">
+                    </tbody>
+                </table>
+                <button class="btn reset-btn" onclick="resetAssignments()">重置所有分配</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 配置
+        const VALID_NAMES = ['杨生康', '张学新', '王修光', '王孝勇', '高锋彩', '冷坚俊'];
+        const AREAS = [
+            '预处理间，初沉池设备间，一期粗格栅',
+            '高效池设备间，二期粗格栅，一期加药间西侧',
+            '一期风机房，一期螺杆空压机房',
+            '一期加药间，二期风机房及设备间',
+            '脱水机房',
+            'V滤设备间'
+        ];
+        const ADMIN_PASSWORD = 'admin123'; // 管理员密码
+
+        // 初始化数据
+        let assignments = JSON.parse(localStorage.getItem('hygieneAssignments')) || {};
+        let usedAreas = JSON.parse(localStorage.getItem('usedAreas')) || [];
+
+        // 页面加载时更新进度
+        updateProgress();
+
+        // 检查是否已分配
+        function checkExistingAssignment() {
+            const savedName = localStorage.getItem('myAssignedName');
+            if (savedName && assignments[savedName]) {
+                showResult(savedName, assignments[savedName]);
+                return true;
+            }
+            return false;
+        }
+
+        // 提交姓名
+        function submitName() {
+            const nameInput = document.getElementById('personName');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert('请输入您的姓名');
+                return;
+            }
+
+            // 检查是否是有效姓名（允许部分匹配）
+            const matchedName = VALID_NAMES.find(validName => 
+                validName === name || validName.includes(name) || name.includes(validName)
+            );
+
+            if (!matchedName) {
+                alert('姓名不在运行人员名单中，请输入正确的姓名');
+                return;
+            }
+
+            // 检查是否已经分配过
+            if (assignments[matchedName]) {
+                // 如果已经分配，直接显示结果
+                localStorage.setItem('myAssignedName', matchedName);
+                showResult(matchedName, assignments[matchedName]);
+                return;
+            }
+
+            // 检查是否所有区域都已分配
+            if (usedAreas.length >= 6) {
+                alert('所有卫生区已分配完毕！');
+                return;
+            }
+
+            // 随机分配未使用的区域
+            const availableAreas = AREAS.filter((_, index) => !usedAreas.includes(index));
+            const randomIndex = Math.floor(Math.random() * availableAreas.length);
+            const assignedAreaIndex = AREAS.indexOf(availableAreas[randomIndex]);
+
+            // 保存分配结果
+            assignments[matchedName] = assignedAreaIndex;
+            usedAreas.push(assignedAreaIndex);
+            localStorage.setItem('hygieneAssignments', JSON.stringify(assignments));
+            localStorage.setItem('usedAreas', JSON.stringify(usedAreas));
+            localStorage.setItem('myAssignedName', matchedName);
+
+            // 显示结果
+            showResult(matchedName, assignedAreaIndex);
+            updateProgress();
+        }
+
+        // 显示结果
+        function showResult(name, areaIndex) {
+            document.getElementById('inputForm').classList.add('hidden');
+            document.getElementById('resultCard').classList.remove('hidden');
+            document.getElementById('assignedArea').textContent = AREAS[areaIndex];
+            document.getElementById('assignedPerson').textContent = '负责人：' + name;
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const count = Object.keys(assignments).length;
+            const percentage = (count / 6) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${count}/6 人已分配`;
+        }
+
+        // 显示管理员登录
+        function showAdminLogin() {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('adminLogin').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+        }
+
+        // 管理员登录
+        function adminLogin() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('adminLogin').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                renderAssignmentTable();
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        // 返回主页面
+        function backToMain() {
+            document.getElementById('adminLogin').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+            
+            // 检查是否已分配
+            checkExistingAssignment();
+        }
+
+        // 渲染分配表格
+        function renderAssignmentTable() {
+            const tbody = document.getElementById('assignmentTableBody');
+            tbody.innerHTML = '';
+
+            VALID_NAMES.forEach((name, index) => {
+                const areaIndex = assignments[name];
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${name}</td>
+                    <td>${areaIndex !== undefined ? AREAS[areaIndex] : '<span style="color: #999;">未分配</span>'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // 重置分配
+        function resetAssignments() {
+            if (confirm('确定要重置所有分配结果吗？此操作不可恢复。')) {
+                assignments = {};
+                usedAreas = [];
+                localStorage.removeItem('hygieneAssignments');
+                localStorage.removeItem('usedAreas');
+                localStorage.removeItem('myAssignedName');
+                renderAssignmentTable();
+                updateProgress();
+                alert('已重置所有分配结果');
+            }
+        }
+
+        // 页面加载时检查
+        window.onload = function() {
+            checkExistingAssignment();
+        };
+
+        // 回车提交
+        document.getElementById('personName')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitName();
+            }
+        });
+
+        document.getElementById('adminPassword')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adminLogin();
+            }
+        });
+    </script>
+</body>
+</html>
